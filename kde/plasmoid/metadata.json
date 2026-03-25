@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Email": "",
+        "Name": "Local"
+      }
+    ],
+    "Category": "System Information",
+    "Description": "Shows and toggles Lenovo conservation mode",
+    "EnabledByDefault": true,
+    "Icon": "battery",
+    "Id": "org.lenovo.conservationmode",
+    "License": "MIT",
+    "Name": "Lenovo Conservation Mode",
+    "Version": "1.0.0",
+    "Website": ""
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

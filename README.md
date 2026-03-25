@@ -1,17 +1,17 @@
-# Lenovo Conservation Mode Toggle for KDE Plasma
+# Lenovo Conservation Mode KDE Widget (Plasmoid)
 
 This repository provides a secure toggle for Lenovo conservation mode using:
 
 - sysfs node: `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode`
 - a root helper for read/write
 - a Polkit policy/rule for one specific user
-- a desktop launcher that you can pin to KDE panel/dock
+- a real KDE Plasma widget package (`.plasmoid`) installable via **Install Widget from File**
 
 ## Why this approach
 
 Writing to the sysfs node needs root privileges. Instead of broad `sudo` access, this setup grants passwordless permission only for the dedicated conservation-mode helper and only for the user you choose.
 
-## Install
+## Install privileged backend (one-time)
 
 Run once as root:
 
@@ -19,13 +19,31 @@ Run once as root:
 sudo ./install.sh --user <your-linux-username>
 ```
 
-Optional (if launcher should be installed for a different desktop user):
+This installs:
+
+- `/usr/local/libexec/lenovo-conservation-mode-helper`
+- `/usr/local/bin/lenovo-conservation-mode`
+- Polkit policy and user-scoped passwordless rule for the helper
+
+## Build widget file for "Install Widget from File"
 
 ```bash
-sudo ./install.sh --user <allowed-user> --desktop-user <desktop-user>
+./build-widget.sh
 ```
 
-## Command usage
+This creates:
+
+- `./lenovo-conservation-mode-widget.plasmoid`
+
+## Install widget in Plasma
+
+1. Right-click panel near battery area.
+2. Choose **Add Widgets**.
+3. Click **Install Widget from File...**.
+4. Pick `lenovo-conservation-mode-widget.plasmoid`.
+5. Add **Lenovo Conservation Mode** widget to panel and place it near battery.
+
+## Command usage (optional CLI)
 
 After install, as your normal user:
 
@@ -38,19 +56,39 @@ lenovo-conservation-mode toggle
 
 Expected status output is `on` or `off`.
 
-## KDE Plasma dock/panel button
+## Remove old app-launcher setup (from previous version)
 
-The installer creates:
+If you already installed the previous launcher-style version, remove it now:
 
-- `~/.local/share/applications/lenovo-conservation-mode-toggle.desktop`
+```bash
+sudo ./uninstall.sh --user <your-linux-username>
+```
 
-To add to panel/dock:
+Then remove any old pinned launcher from panel/task manager manually (if still visible).
 
-1. Open KDE app launcher and find **Lenovo Conservation Mode Toggle**.
-2. Right-click it.
-3. Choose **Add to Panel** or **Pin to Task Manager** (wording depends on your Plasma setup).
+## Uninstall current widget-based setup completely
 
-Clicking it toggles conservation mode and shows a desktop notification.
+```bash
+sudo ./uninstall.sh --user <your-linux-username>
+```
+
+What it removes:
+
+- helper + wrapper binaries
+- Polkit action + rule
+- old launcher desktop file
+- local installed plasmoid directory (`~/.local/share/plasma/plasmoids/org.lenovo.conservationmode`)
+
+Also remove the widget instance from panel:
+
+1. Right-click the widget on panel.
+2. Choose **Remove Lenovo Conservation Mode** (or similar label).
+
+If Plasma still shows old widget cache, restart shell:
+
+```bash
+kquitapp6 plasmashell && kstart6 plasmashell
+```
 
 ## Security notes
 
@@ -59,4 +97,4 @@ Clicking it toggles conservation mode and shows a desktop notification.
 - Polkit action: `/usr/share/polkit-1/actions/org.lenovo.conservationmode.policy`
 - Polkit rule: `/etc/polkit-1/rules.d/49-lenovo-conservation-mode.rules`
 
-Only the configured user is approved passwordlessly, and only for this helper.
+Only the configured user is approved passwordlessly, and only for this helper path.
