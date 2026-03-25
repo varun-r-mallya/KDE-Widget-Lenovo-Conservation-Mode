@@ -1,5 +1,7 @@
 # Lenovo Conservation Mode KDE Widget (Plasmoid)
 
+## Note: This project is fully vibecoded. In no way does it reflect my engineering taste. (It works fine though)
+
 This repository provides a secure toggle for Lenovo conservation mode using:
 
 - sysfs node: `/sys/bus/platform/drivers/ideapad_acpi/VPC2004:00/conservation_mode`
