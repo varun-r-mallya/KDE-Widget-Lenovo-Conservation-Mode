@@ -1,0 +1,7 @@
+polkit.addRule(function(action, subject) {
+  if (action.id == "org.lenovo.conservationmode.control" &&
+      action.lookup("program") == "/usr/local/libexec/lenovo-conservation-mode-helper" &&
+      subject.user == "__USERNAME__") {
+    return polkit.Result.YES;
+  }
+});

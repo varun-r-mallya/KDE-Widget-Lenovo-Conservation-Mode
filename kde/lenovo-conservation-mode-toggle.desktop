@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=Lenovo Conservation Mode Toggle
+Comment=Toggle Lenovo battery conservation mode
+Exec=/usr/local/bin/lenovo-conservation-mode toggle
+Icon=preferences-system-power-management
+Terminal=false
+Categories=System;Settings;

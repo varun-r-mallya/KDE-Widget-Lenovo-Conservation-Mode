@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+readonly HELPER="/usr/local/libexec/lenovo-conservation-mode-helper"
+readonly APP_NAME="Lenovo Conservation Mode"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  lenovo-conservation-mode status
+  lenovo-conservation-mode on
+  lenovo-conservation-mode off
+  lenovo-conservation-mode toggle
+EOF
+}
+
+notify() {
+  local message="${1:-}"
+  if command -v notify-send >/dev/null 2>&1; then
+    notify-send "${APP_NAME}" "${message}" || true
+  fi
+}
+
+run_helper() {
+  local action="${1:-}"
+  pkexec "${HELPER}" "${action}"
+}
+
+status() {
+  run_helper get
+}
+
+set_state() {
+  local action="${1:-}"
+  local state
+  state="$(run_helper "${action}")"
+  echo "${state}"
+  if [[ "${action}" == "toggle" ]]; then
+    notify "Conservation mode is now ${state}."
+  else
+    notify "Conservation mode set to ${state}."
+  fi
+}
+
+main() {
+  local cmd="${1:-status}"
+  case "${cmd}" in
+    status|get)
+      status
+      ;;
+    on|off|toggle)
+      set_state "${cmd}"
+      ;;
+    *)
+      usage
+      exit 2
+      ;;
+  esac
+}
+
+main "$@"
